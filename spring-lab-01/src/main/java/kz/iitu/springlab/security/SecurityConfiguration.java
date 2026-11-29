@@ -24,6 +24,10 @@ public class SecurityConfiguration {
                         .hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/books/**").hasRole("ADMIN")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/tasks", "/api/tasks/**")
+                        .hasAnyRole("USER", "ADMIN")
+                        .requestMatchers("/api/tasks", "/api/tasks/**")
+                        .hasRole("ADMIN")
                         .anyRequest().denyAll())
                 .formLogin(form -> form
                         .loginPage("/login")
