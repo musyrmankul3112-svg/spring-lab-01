@@ -1,6 +1,11 @@
 package kz.iitu.springlab.catalog;
 
 import kz.iitu.springlab.kz.iitu.springlab.web.Genre;
+import kz.iitu.springlab.kz.iitu.springlab.web.dto.BookMapper;
+import kz.iitu.springlab.kz.iitu.springlab.web.dto.BookResponse;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -10,12 +15,15 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
+@CacheConfig(cacheNames = "books")
 public class BookService {
 
     private final BookRepository repository;
+    private final BookMapper mapper;
 
-    public BookService(BookRepository repository) {
+    public BookService(BookRepository repository, BookMapper mapper) {
         this.repository = repository;
+        this.mapper = mapper;
     }
 
     public List<Book> findAll(String author) {
@@ -50,6 +58,11 @@ public class BookService {
                 .orElseThrow(() -> new BookNotFoundException(id));
     }
 
+    @Cacheable(key = "#id", unless = "#result == null")
+    public BookResponse byId(long id) {
+        return mapper.toResponse(findById(id));
+    }
+
     @PreAuthorize("hasRole('ADMIN')")
     public Book create(Book book) {
         boolean duplicate = repository.findAll().stream()
@@ -64,6 +77,7 @@ public class BookService {
         return repository.save(book);
     }
 
+    @CacheEvict(key = "#id")
     @PreAuthorize("hasRole('ADMIN')")
     public Book update(long id, Book book) {
         Book existing = findById(id);
@@ -81,6 +95,7 @@ public class BookService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
+    @CacheEvict(key = "#id")
     public boolean delete(long id) {
         if (!repository.existsById(id)) {
             return false;

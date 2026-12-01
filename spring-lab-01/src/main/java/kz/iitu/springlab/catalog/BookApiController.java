@@ -59,7 +59,7 @@ public class BookApiController {
     public BookResponse getBookById(
             @Parameter(description = "Identifier of the book", example = "42")
             @PathVariable long id) {
-        return mapper.toResponse(service.findById(id));
+        return service.byId(id);
     }
 
     @Operation(summary = "Search books by title or author")
